@@ -29,7 +29,7 @@ function localLinks(markdown: string): string[] {
 }
 
 describe("licenses and third-party notices (T-3.6.3)", () => {
-  it("keeps the upstream MIT license, the Bradbit notice and the package licenses", () => {
+  it("keeps the upstream MIT license, the Lukuma notice and the package licenses", () => {
     expect(read("LICENSE")).toContain("MIT License");
     expect(read("LICENSE")).toContain("Copyright (c) 2025 opencode");
     expect(read("NOTICE")).toContain("Copyright (c) 2026 Akolormedia / Rafael Olivares");

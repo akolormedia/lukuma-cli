@@ -15,8 +15,8 @@ export default Runtime.handler(
       Effect.tap((result) =>
         Effect.sync(() => {
           const prefix = result.alreadyInitialized
-            ? "Bradbit project already initialized"
-            : "Created Bradbit project"
+            ? "Lukuma project already initialized"
+            : "Created Lukuma project"
           process.stdout.write(`${prefix} "${result.name}" at ${result.path}${EOL}`)
           process.stdout.write(`Kit: ${input.kit}${EOL}`)
           if (result.gitInitialized) process.stdout.write(`Initialized Git repository${EOL}`)

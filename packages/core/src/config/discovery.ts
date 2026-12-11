@@ -80,9 +80,9 @@ export const discover = Effect.fn("ConfigDiscovery.discover")(function* (options
       ? []
       : yield* fs.up({ targets: ["."], start: location.directory }).pipe(Effect.orDie)
   // The candidate list is reversed when building `project`, so the canonical
-  // `.bradbit` directory must come before the legacy `.opencode` one to load
-  // later and win when both define the same agent, command or skill.
-  const projectDirectories = [".bradbit", ".opencode"] as const
+  // `.lukuma` directory must come before the legacy `.bradbit` and `.opencode`
+  // ones to load later and win when they define the same agent, command or skill.
+  const projectDirectories = [".lukuma", ".bradbit", ".opencode"] as const
   const candidates = [".claude", ".agents", ...projectDirectories, ...names.toReversed()]
   const discovered = yield* Effect.forEach(
     directories,

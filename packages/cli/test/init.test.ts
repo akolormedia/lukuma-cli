@@ -8,7 +8,7 @@ import { initProject, validateProjectName } from "../src/kit/init-project"
 const roots: string[] = []
 
 async function tempRoot() {
-  const root = await mkdtemp(path.join(tmpdir(), "bradbit-init-"))
+  const root = await mkdtemp(path.join(tmpdir(), "lukuma-init-"))
   roots.push(root)
   return root
 }
@@ -47,7 +47,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })))
 })
 
-describe("bradbit init (T-3.1.4)", () => {
+describe("lukuma init (T-3.1.4)", () => {
   test("creates the guionista-kit project tree and initializes git", async () => {
     const root = await tempRoot()
     const target = path.join(root, "mi-guion")
@@ -62,8 +62,8 @@ describe("bradbit init (T-3.1.4)", () => {
     })
     for (const relative of [
       "AGENTS.md",
-      ".bradbit/agents/screenwriter.md",
-      ".bradbit/commands/scene.md",
+      ".lukuma/agents/screenwriter.md",
+      ".lukuma/commands/scene.md",
       "bible/premise.md",
       "bible/characters/_template.md",
       "structure/.gitkeep",
@@ -92,8 +92,8 @@ describe("bradbit init (T-3.1.4)", () => {
     expect(result.alreadyInitialized).toBe(false)
     for (const relative of [
       "AGENTS.md",
-      ".bradbit/agents/novelist.md",
-      ".bradbit/skills/write-chapter/SKILL.md",
+      ".lukuma/agents/novelist.md",
+      ".lukuma/skills/write-chapter/SKILL.md",
       "bible/premise.md",
       "structure/outline.md",
       "manuscript/title-page.md",
@@ -115,8 +115,8 @@ describe("bradbit init (T-3.1.4)", () => {
     expect(result.alreadyInitialized).toBe(false)
     for (const relative of [
       "AGENTS.md",
-      ".bradbit/agents/strategist.md",
-      ".bradbit/skills/copywriting/SKILL.md",
+      ".lukuma/agents/strategist.md",
+      ".lukuma/skills/copywriting/SKILL.md",
       "clients/_template/client.md",
       "campaigns/_template/brief.md",
       "library/channel-specs/social.md",
@@ -143,11 +143,11 @@ describe("bradbit init (T-3.1.4)", () => {
     const result = await initProject(target)
 
     expect(result.alreadyInitialized).toBe(false)
-    expect(await exists(path.join(target, ".bradbit/agents/screenwriter.md"))).toBe(true)
+    expect(await exists(path.join(target, ".lukuma/agents/screenwriter.md"))).toBe(true)
     expect(isGitRepository(target)).toBe(true)
   })
 
-  test("refuses a non-empty directory that is not a Bradbit project", async () => {
+  test("refuses a non-empty directory that is not a Lukuma project", async () => {
     const root = await tempRoot()
     const target = path.join(root, "ocupado")
     await mkdir(target)
@@ -194,12 +194,12 @@ describe("bradbit init (T-3.1.4)", () => {
 
     expect(result.alreadyInitialized).toBe(true)
     expect(await exists(path.join(target, ".opencode/agents/screenwriter.md"))).toBe(true)
-    expect(await exists(path.join(target, ".bradbit/agents/screenwriter.md"))).toBe(false)
+    expect(await exists(path.join(target, ".lukuma/agents/screenwriter.md"))).toBe(false)
     expect(isGitRepository(target)).toBe(true)
   })
 
   test("the embedded snapshot contains the kit and excludes exports", () => {
-    expect(guionistaKitFiles[".bradbit/agents/screenwriter.md"]).toContain("Screenwriter")
+    expect(guionistaKitFiles[".lukuma/agents/screenwriter.md"]).toContain("Screenwriter")
     expect(guionistaKitFiles["bible/premise.md"]).toBeDefined()
     expect(Object.keys(guionistaKitFiles).some((file) => file.startsWith("exports/"))).toBe(false)
     expect(Object.keys(guionistaKitFiles).some((file) => file.includes("/.git/"))).toBe(false)

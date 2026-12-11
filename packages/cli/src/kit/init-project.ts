@@ -37,10 +37,11 @@ async function exists(target: string): Promise<boolean> {
   }
 }
 
-async function isBradbitProject(root: string): Promise<boolean> {
+async function isLukumaProject(root: string): Promise<boolean> {
   const hasKit =
+    (await exists(path.join(root, ".lukuma"))) ||
+    // Projects created before the rename stay idempotent.
     (await exists(path.join(root, ".bradbit"))) ||
-    // Legacy projects that still use the `.opencode` folder stay idempotent.
     (await exists(path.join(root, ".opencode")))
   return (await exists(path.join(root, "AGENTS.md"))) && hasKit
 }
@@ -63,7 +64,7 @@ function gitInit(root: string): void {
 }
 
 /**
- * Creates a Bradbit project from the embedded guionista-kit.
+ * Creates a Lukuma project from the embedded guionista-kit.
  *
  * - A missing or empty destination is populated.
  * - A non-empty destination is only accepted when it already looks like a
@@ -91,7 +92,7 @@ export async function initProject(
     if (!info.isDirectory()) throw new InitProjectError(`Destination is not a directory: ${target}`)
     const entries = await readdir(target)
     if (entries.length > 0) {
-      if (!(await isBradbitProject(target))) {
+      if (!(await isLukumaProject(target))) {
         throw new InitProjectError(`Destination is not empty: ${target}`)
       }
       gitInit(target)

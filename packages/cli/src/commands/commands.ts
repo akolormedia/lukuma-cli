@@ -47,12 +47,12 @@ const PermissionParams = {
 }
 
 const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "opencode", {
-  description: "Bradbit command line interface",
+  description: "Lukuma command line interface",
   params: {
     ...ServerParams,
     ...PermissionParams,
     directory: Argument.String("directory").pipe(
-      Argument.withDescription("Directory to start Bradbit in"),
+      Argument.withDescription("Directory to start Lukuma in"),
       Argument.optional,
     ),
     continue: Flag.Boolean("continue").pipe(
@@ -398,10 +398,10 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("init", {
-      description: "Create a Bradbit writing project from an embedded kit",
+      description: "Create a Lukuma writing project from an embedded kit",
       params: {
         destination: Argument.String("destination").pipe(
-          Argument.withDescription("Folder to create or initialize as a Bradbit project"),
+          Argument.withDescription("Folder to create or initialize as a Lukuma project"),
         ),
         kit: Flag.String("kit").pipe(
           Flag.withDescription("Writing kit: guionista-kit, campaign-kit or libro-kit"),
@@ -410,7 +410,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       },
     }),
     Spec.make("run", {
-      description: "Run Bradbit with a message",
+      description: "Run Lukuma with a message",
       globalFlags: ServerFlags,
       params: {
         message: Argument.String("message").pipe(
