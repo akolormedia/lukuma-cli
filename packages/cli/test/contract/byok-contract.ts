@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 /**
- * BYOK contract for `bradbit serve` (T-3.1.5).
+ * BYOK contract for `lukuma serve` (T-3.1.5).
  *
  * Freezes the integration path the editor uses for bring-your-own-key:
  * a custom OpenAI-compatible provider configured by config content, with its
  * key injected through an environment variable and never written to disk.
  *
  * Usage:
- *   BRADBIT_BIN=/path/to/bradbit bun run packages/cli/test/contract/byok-contract.ts
+ *   LUKUMA_BIN=/path/to/lukuma bun run packages/cli/test/contract/byok-contract.ts
  */
 
 import { spawn } from "bun"
@@ -16,15 +16,15 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createServer } from "node:net"
 
-const BIN = process.env.BRADBIT_BIN
+const BIN = process.env.LUKUMA_BIN || process.env.BRADBIT_BIN
 if (!BIN) {
-  console.error("BRADBIT_BIN is required (absolute path to the bradbit binary)")
+  console.error("LUKUMA_BIN is required (absolute path to the lukuma binary)")
   process.exit(2)
 }
 
-const SECRET = "bradbit-test-secret-should-never-appear"
-const PROVIDER = "bradbit-test"
-const ENV_NAME = "BRADBIT_TEST_API_KEY"
+const SECRET = "lukuma-test-secret-should-never-appear"
+const PROVIDER = "lukuma-test"
+const ENV_NAME = "LUKUMA_TEST_API_KEY"
 
 let passed = 0
 const failures: string[] = []
@@ -53,11 +53,11 @@ function freePort(): Promise<number> {
 
 async function main() {
   const port = await freePort()
-  const workdir = mkdtempSync(join(tmpdir(), "bradbit-byok-contract-"))
+  const workdir = mkdtempSync(join(tmpdir(), "lukuma-byok-contract-"))
   const config = {
     providers: {
       [PROVIDER]: {
-        name: "Bradbit Test",
+        name: "Lukuma Test",
         package: "@opencode/ai/providers/openai-compatible",
         env: [ENV_NAME],
         settings: { baseURL: "http://127.0.0.1:1/v1" },

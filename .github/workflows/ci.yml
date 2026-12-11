@@ -40,15 +40,15 @@ jobs:
       # The Intel runner cannot execute the arm64 binary, so the native x64
       # build runs the contract. Both architectures are still built above.
       - name: Contract test (x64)
-        run: BRADBIT_BIN="$PWD/packages/cli/dist/x64/cli-darwin-x64/bin/bradbit" bun run packages/cli/test/contract/serve-contract.ts
+        run: LUKUMA_BIN="$PWD/packages/cli/dist/x64/cli-darwin-x64/bin/lukuma" bun run packages/cli/test/contract/serve-contract.ts
 
       - name: BYOK contract (x64)
-        run: BRADBIT_BIN="$PWD/packages/cli/dist/x64/cli-darwin-x64/bin/bradbit" bun run packages/cli/test/contract/byok-contract.ts
+        run: LUKUMA_BIN="$PWD/packages/cli/dist/x64/cli-darwin-x64/bin/lukuma" bun run packages/cli/test/contract/byok-contract.ts
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: bradbit-macos
+          name: lukuma-macos
           path: |
-            packages/cli/dist/arm64/cli-darwin-arm64/bin/bradbit
-            packages/cli/dist/x64/cli-darwin-x64/bin/bradbit
+            packages/cli/dist/arm64/cli-darwin-arm64/bin/lukuma
+            packages/cli/dist/x64/cli-darwin-x64/bin/lukuma

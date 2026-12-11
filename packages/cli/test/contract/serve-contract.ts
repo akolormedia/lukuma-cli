@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 /**
- * Contract test for `bradbit serve` (T-3.1.2).
+ * Contract test for `lukuma serve` (T-3.1.2).
  *
- * Freezes the HTTP/SSE surface that `bradbit-editor` consumes so an upstream
- * rebase can never silently break the editor. It spawns a real `bradbit serve`
+ * Freezes the HTTP/SSE surface that `lukuma-editor` consumes so an upstream
+ * rebase can never silently break the editor. It spawns a real `lukuma serve`
  * process and asserts the shapes/status codes the editor's Rust client expects.
  *
  * Usage:
- *   BRADBIT_BIN=/path/to/bradbit bun run packages/cli/test/contract/serve-contract.ts
+ *   LUKUMA_BIN=/path/to/lukuma bun run packages/cli/test/contract/serve-contract.ts
  */
 
 import { spawn } from "bun"
@@ -16,9 +16,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createServer } from "node:net"
 
-const BIN = process.env.BRADBIT_BIN
+const BIN = process.env.LUKUMA_BIN || process.env.BRADBIT_BIN
 if (!BIN) {
-  console.error("BRADBIT_BIN is required (absolute path to the bradbit binary)")
+  console.error("LUKUMA_BIN is required (absolute path to the lukuma binary)")
   process.exit(2)
 }
 
@@ -52,20 +52,20 @@ async function main() {
   const help = Bun.spawnSync({ cmd: [BIN!, "--help"], stdout: "pipe", stderr: "pipe" })
   const helpOutput = help.stdout.toString()
   check(
-    "--help describes the Bradbit CLI",
-    helpOutput.includes("Bradbit command line interface"),
+    "--help describes the Lukuma CLI",
+    helpOutput.includes("Lukuma command line interface"),
     helpOutput.split("\n").slice(0, 6).join(" | "),
   )
   check(
-    "--help uses the bradbit command name",
-    helpOutput.includes("bradbit <subcommand>"),
+    "--help uses the lukuma command name",
+    helpOutput.includes("lukuma <subcommand>"),
     helpOutput.split("\n").slice(0, 8).join(" | "),
   )
 
   const runHelp = Bun.spawnSync({ cmd: [BIN!, "run", "--help"], stdout: "pipe", stderr: "pipe" })
   check(
-    "`run --help` uses Bradbit copy",
-    runHelp.exitCode === 0 && runHelp.stdout.toString().includes("Run Bradbit with a message"),
+    "`run --help` uses Lukuma copy",
+    runHelp.exitCode === 0 && runHelp.stdout.toString().includes("Run Lukuma with a message"),
     runHelp.stdout.toString().split("\n").slice(0, 6).join(" | "),
   )
 
@@ -79,7 +79,7 @@ async function main() {
   )
 
   const port = await freePort()
-  const workdir = realpathSync(mkdtempSync(join(tmpdir(), "bradbit-contract-")))
+  const workdir = realpathSync(mkdtempSync(join(tmpdir(), "lukuma-contract-")))
   const initTarget = join(workdir, "init-project")
   const initialized = Bun.spawnSync({
     cmd: [BIN!, "init", initTarget],
@@ -90,7 +90,7 @@ async function main() {
     "`init` creates a guionista-kit project with Git",
     initialized.exitCode === 0 &&
       existsSync(join(initTarget, "AGENTS.md")) &&
-      existsSync(join(initTarget, ".bradbit/agents/screenwriter.md")) &&
+      existsSync(join(initTarget, ".lukuma/agents/screenwriter.md")) &&
       existsSync(join(initTarget, ".git")),
     initialized.stderr.toString().split("\n").slice(0, 4).join(" | "),
   )
@@ -104,7 +104,7 @@ async function main() {
   check(
     "`init --kit libro-kit` creates a novel workspace",
     libroInitialized.exitCode === 0 &&
-      existsSync(join(libroTarget, ".bradbit/agents/novelist.md")) &&
+      existsSync(join(libroTarget, ".lukuma/agents/novelist.md")) &&
       existsSync(join(libroTarget, "bible/premise.md")) &&
       existsSync(join(libroTarget, "structure/outline.md")),
     libroInitialized.stderr.toString().split("\n").slice(0, 4).join(" | "),
@@ -119,7 +119,7 @@ async function main() {
   check(
     "`init --kit campaign-kit` creates an advertising workspace",
     campaignInitialized.exitCode === 0 &&
-      existsSync(join(campaignTarget, ".bradbit/agents/strategist.md")) &&
+      existsSync(join(campaignTarget, ".lukuma/agents/strategist.md")) &&
       existsSync(join(campaignTarget, "clients/_template/client.md")) &&
       existsSync(join(campaignTarget, "library/channel-specs/social.md")),
     campaignInitialized.stderr.toString().split("\n").slice(0, 4).join(" | "),
@@ -142,21 +142,21 @@ async function main() {
     "---\nname: write-scene\ndescription: Writes a scene from .opencode\n---\n\nDevelops the requested scene.\n",
   )
 
-  // Canonical `.bradbit` entries with the same ids must win over `.opencode`.
-  mkdirSync(join(workdir, ".bradbit/agents"), { recursive: true })
+  // Canonical `.lukuma` entries with the same ids must win over `.opencode`.
+  mkdirSync(join(workdir, ".lukuma/agents"), { recursive: true })
   writeFileSync(
-    join(workdir, ".bradbit/agents/screenwriter.md"),
-    "---\ndescription: Writes scenes from .bradbit\nmode: primary\n---\n\nWrites scenes from the canonical folder.\n",
+    join(workdir, ".lukuma/agents/screenwriter.md"),
+    "---\ndescription: Writes scenes from .lukuma\nmode: primary\n---\n\nWrites scenes from the canonical folder.\n",
   )
-  mkdirSync(join(workdir, ".bradbit/commands"), { recursive: true })
+  mkdirSync(join(workdir, ".lukuma/commands"), { recursive: true })
   writeFileSync(
-    join(workdir, ".bradbit/commands/scene.md"),
-    "---\ndescription: Writes a scene from .bradbit\n---\n\nWrites a scene from the canonical folder.\n",
+    join(workdir, ".lukuma/commands/scene.md"),
+    "---\ndescription: Writes a scene from .lukuma\n---\n\nWrites a scene from the canonical folder.\n",
   )
-  mkdirSync(join(workdir, ".bradbit/skills/write-scene"), { recursive: true })
+  mkdirSync(join(workdir, ".lukuma/skills/write-scene"), { recursive: true })
   writeFileSync(
-    join(workdir, ".bradbit/skills/write-scene/SKILL.md"),
-    "---\nname: write-scene\ndescription: Writes a scene from .bradbit\n---\n\nDevelops the scene from the canonical folder.\n",
+    join(workdir, ".lukuma/skills/write-scene/SKILL.md"),
+    "---\nname: write-scene\ndescription: Writes a scene from .lukuma\n---\n\nDevelops the scene from the canonical folder.\n",
   )
 
   // Legacy-only entries prove `.opencode` still works.
@@ -172,6 +172,12 @@ async function main() {
   writeFileSync(
     join(workdir, ".opencode/skills/legacy-skill/SKILL.md"),
     "---\nname: legacy-skill\ndescription: Legacy skill\n---\n\nOnly exists in .opencode.\n",
+  )
+  // Legacy `.bradbit` entries stay readable after the move to `.lukuma`.
+  mkdirSync(join(workdir, ".bradbit/agents"), { recursive: true })
+  writeFileSync(
+    join(workdir, ".bradbit/agents/legacy-bradbit.md"),
+    "---\ndescription: Legacy Bradbit agent\nmode: primary\n---\n\nOnly exists in .bradbit.\n",
   )
   writeFileSync(join(workdir, "AGENTS.md"), "# Proyecto de prueba\n\nKit narrativo mínimo.\n")
 
@@ -275,12 +281,13 @@ async function main() {
     const command = (name: string) => commands.json?.data?.find((item: any) => item.name === name)
     const skill = (name: string) => skills.json?.data?.find((item: any) => item.name === name)
     const kitReady = () =>
-      agent("screenwriter")?.description === "Writes scenes from .bradbit" &&
-      command("scene")?.description === "Writes a scene from .bradbit" &&
-      skill("write-scene")?.description === "Writes a scene from .bradbit" &&
+      agent("screenwriter")?.description === "Writes scenes from .lukuma" &&
+      command("scene")?.description === "Writes a scene from .lukuma" &&
+      skill("write-scene")?.description === "Writes a scene from .lukuma" &&
       agent("legacy") !== undefined &&
       command("legacy-command") !== undefined &&
-      skill("legacy-skill") !== undefined
+      skill("legacy-skill") !== undefined &&
+      agent("legacy-bradbit") !== undefined
     const kitDeadline = Date.now() + 10_000
     while (Date.now() < kitDeadline) {
       if (kitReady()) break
@@ -290,18 +297,18 @@ async function main() {
       skills = await req("GET", `/api/skill${locationQuery}`)
     }
     check(
-      "GET /api/agent prefers .bradbit/agents/screenwriter.md",
-      agents.status === 200 && agent("screenwriter")?.description === "Writes scenes from .bradbit",
+      "GET /api/agent prefers .lukuma/agents/screenwriter.md",
+      agents.status === 200 && agent("screenwriter")?.description === "Writes scenes from .lukuma",
       JSON.stringify(agents.json)?.slice(0, 200),
     )
     check(
-      "GET /api/command prefers .bradbit/commands/scene.md",
-      commands.status === 200 && command("scene")?.description === "Writes a scene from .bradbit",
+      "GET /api/command prefers .lukuma/commands/scene.md",
+      commands.status === 200 && command("scene")?.description === "Writes a scene from .lukuma",
       JSON.stringify(commands.json)?.slice(0, 200),
     )
     check(
-      "GET /api/skill prefers .bradbit/skills/write-scene",
-      skills.status === 200 && skill("write-scene")?.description === "Writes a scene from .bradbit",
+      "GET /api/skill prefers .lukuma/skills/write-scene",
+      skills.status === 200 && skill("write-scene")?.description === "Writes a scene from .lukuma",
       JSON.stringify(skills.json)?.slice(0, 200),
     )
     check(
@@ -319,10 +326,15 @@ async function main() {
       skill("legacy-skill") !== undefined,
       JSON.stringify(skills.json)?.slice(0, 200),
     )
+    check(
+      "GET /api/agent keeps .bradbit legacy entries",
+      agent("legacy-bradbit") !== undefined,
+      JSON.stringify(agents.json)?.slice(0, 200),
+    )
 
-    // Live reload: the ConfigWatch plan must include `.bradbit` so edits are
+    // Live reload: the ConfigWatch plan must include `.lukuma` so edits are
     // observed without restarting the server.
-    const reloadedAgent = join(workdir, ".bradbit/agents/reloaded.md")
+    const reloadedAgent = join(workdir, ".lukuma/agents/reloaded.md")
     writeFileSync(
       reloadedAgent,
       "---\ndescription: Agente recargado\nmode: primary\n---\n\nAparece sin reiniciar el servidor.\n",
@@ -337,7 +349,7 @@ async function main() {
       }
       await Bun.sleep(250)
     }
-    check("GET /api/agent reloads .bradbit additions live", reloaded)
+    check("GET /api/agent reloads .lukuma additions live", reloaded)
 
     rmSync(reloadedAgent)
     let removed = false
@@ -350,7 +362,7 @@ async function main() {
       }
       await Bun.sleep(250)
     }
-    check("GET /api/agent reloads .bradbit deletions live", removed)
+    check("GET /api/agent reloads .lukuma deletions live", removed)
 
     const permissions = await req("GET", `/api/session/${sessionId}/permission`)
     check("GET /api/session/{id}/permission → { data: [...] }", permissions.status === 200 && Array.isArray(permissions.json?.data))

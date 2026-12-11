@@ -1,6 +1,6 @@
-# Contrato de `bradbit serve` (T-3.1.2)
+# Contrato de `lukuma serve` (T-3.1.2)
 
-Congela la superficie HTTP/SSE que consume **`bradbit-editor`**. Si un rebase de
+Congela la superficie HTTP/SSE que consume **`lukuma-editor`**. Si un rebase de
 upstream cambia cualquiera de estos comportamientos, la suite
 [`packages/cli/test/contract/serve-contract.ts`](packages/cli/test/contract/serve-contract.ts)
 falla y bloquea el merge.
@@ -9,7 +9,7 @@ falla y bloquea el merge.
 
 - Upstream: [`anomalyco/opencode`](https://github.com/anomalyco/opencode), rama `dev`.
 - Versión de OpenCode en el fork inicial: `2.2.5` (commit `20c056d84249fe29be7244ff4f9e0aad044c4799` del `2026-11-09`, pinneado al sincronizar; ver [`upstream.json`](upstream.json)).
-- Arranque: `bradbit serve --hostname 127.0.0.1 --port <port>` con `cwd` = carpeta del proyecto.
+- Arranque: `lukuma serve --hostname 127.0.0.1 --port <port>` con `cwd` = carpeta del proyecto.
 
 ## Arranque (stdout)
 
@@ -50,15 +50,16 @@ Autenticación: **HTTP Basic** `opencode:<pw>` en todas las rutas `/api/*`.
 
 ## Matriz de compatibilidad
 
-| `bradbit-cli` | Base OpenCode | Contrato probado |
+| `lukuma-cli` | Base OpenCode | Contrato probado |
 |---|---|---|
-| `v0.1.0-alpha.1` | `2.2.5` (`dev`) | 16/16 (sin CLI surface ni kit discovery) |
+| `v0.1.0-alpha.1`–`v0.1.0-alpha.3` (`bradbit-cli`) | `2.2.5` (`dev`) | 16/16–24/24, historial previo al rename |
+| `v0.1.0-alpha.4` | `2.2.5` (`dev`) | 32/32 (kit `.lukuma/`, `.bradbit` legado y binario `lukuma`) |
 | `dev` (T-3.1.4) | `2.2.5` (`dev`) | 24/24 |
 | `dev` BYOK (T-3.1.5) | `2.2.5` (`dev`) | 7/7 (contrato separado) |
 
 ## Contrato BYOK (T-3.1.5)
 
-[`byok-contract.ts`](packages/cli/test/contract/byok-contract.ts) congela el camino que usará `bradbit-editor` para BYOK:
+[`byok-contract.ts`](packages/cli/test/contract/byok-contract.ts) congela el camino que usará `lukuma-editor` para BYOK:
 
 - Config inline vía `OPENCODE_CONFIG_CONTENT` con un proveedor OpenAI-compatible custom.
 - Credencial inyectada por una variable declarada en `providers.<id>.env`; `/api/integration/<id>` la reporta como conexión `env`.
@@ -69,9 +70,9 @@ Autenticación: **HTTP Basic** `opencode:<pw>` en todas las rutas `/api/*`.
 ## Cobertura y límites
 
 La suite ejercita de forma determinista: superficie del CLI (`--help` como
-Bradbit, `run --help` con el texto de Bradbit e `init --help`/`init` con los kits embebidos (`guionista-kit`, `campaign-kit`, `libro-kit`)), arranque/password, 401 sin auth, `/api/info`, `/api/model`,
+Lukuma, `run --help` con el texto de Lukuma e `init --help`/`init` con los kits embebidos (`guionista-kit`, `campaign-kit`, `libro-kit`)), arranque/password, 401 sin auth, `/api/info`, `/api/model`,
 descubrimiento del kit del proyecto (`/api/agent`, `/api/command`, `/api/skill`
-desde `.bradbit/`, con `.opencode/` como legado), sesiones (crear/listar/renombrar), mensajes,
+desde `.lukuma/`, con `.bradbit/` y `.opencode/` como legado), sesiones (crear/listar/renombrar), mensajes,
 permission/form lists, interrupt, rechazo de IDs de sesión inválidos, SSE y
 supervivencia tras errores.
 
@@ -82,11 +83,11 @@ caerse (2xx/4xx), pero no la semántica completa de una generación real.
 ## Cómo correrlo
 
 ```bash
-BRADBIT_BIN=/abs/path/to/bradbit bun run packages/cli/test/contract/serve-contract.ts
+LUKUMA_BIN=/abs/path/to/lukuma bun run packages/cli/test/contract/serve-contract.ts
 ```
 
 En CI corre automáticamente tras compilar `darwin-arm64` y `darwin-x64`; el runner Intel ejecuta ambos contratos contra el binario nativo `darwin-x64` (un runner Intel no puede lanzar el binario arm64).
 
 ```bash
-BRADBIT_BIN=/abs/path/to/bradbit bun run packages/cli/test/contract/byok-contract.ts
+LUKUMA_BIN=/abs/path/to/lukuma bun run packages/cli/test/contract/byok-contract.ts
 ```

@@ -6,18 +6,19 @@ This repository is a fork of OpenCode adapted for Lukuma. Read [`README.md`](REA
 
 ## Fork rules
 
-- The product name is **Lukuma CLI**. The binary is still **`bradbit`** until `T-3.22.6`; do not reintroduce `opencode` in visible CLI copy;
-  internal package names and config filenames stay upstream-compatible.
+- The product name is **Lukuma CLI**. The binary is **`lukuma`**; do not reintroduce `opencode` or `bradbit` in visible CLI copy.
+  Project kits use `.lukuma/` and `lukuma-kit.json`; `.bradbit/`, `.opencode/` and `bradbit-kit.json` stay readable as legacy formats.
+  Internal OpenCode package names and config filenames stay upstream-compatible.
 - Preserve the `opencode serve` HTTP/SSE contract. Run both contract suites after touching the server,
   session, provider or config surface:
   `packages/cli/test/contract/serve-contract.ts` and `packages/cli/test/contract/byok-contract.ts`.
-- The `guionista-kit` snapshot in `packages/cli/src/kit/guionista-kit.generated.ts` is generated.
-  Regenerate it with `bun run sync:kit <kit-path>...` from `packages/cli`; do not edit it by hand.
+- The kit snapshots in `packages/cli/src/kit/kits.generated.ts` are generated.
+  Regenerate them with `bun run sync:kit <kit-path>...` from `packages/cli`; do not edit them by hand.
 - Use the pinned Bun version from `package.json` (`1.4.4`) for builds and the pre-push hook.
 - The fork overrides the upstream branch-name rule below: use `feat/T-3.1.x-<slug>` for tickets from
   the `lukuma-project` backlog.
-- Keep only the fork's `.github/workflows/ci.yml` active in GitHub Actions. Upstream workflows depend on
-  Anomaly runners, secrets and release environments and are intentionally disabled in this fork.
+- Keep only the fork's `.github/workflows/ci.yml` and `.github/workflows/release-lukuma.yml` active in GitHub Actions.
+  Upstream workflows depend on Anomaly runners, secrets and release environments and are intentionally disabled in this fork.
 - The fork CI runs on `macos-15-intel`: build both `darwin-arm64` and `darwin-x64`, then run the contracts
   against the native x64 binary.
 
